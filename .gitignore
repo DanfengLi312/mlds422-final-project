@@ -1,0 +1,13 @@
+# Secrets
+.env
+
+# OS / editor
+.DS_Store
+.vscode/
+
+# Python / Jupyter
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.venv/
+venv/
