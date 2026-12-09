@@ -1,11 +1,10 @@
-"""Phase 4 - Baseline and linear regression models (Q14-Q21)
+"""Phase 4 - Baseline and linear regression models (Q14-Q22)
 
 Run from anywhere: python src/04_modeling.py
 Generated from notebooks/04_modeling.ipynb; keep the two in sync.
 """
 
 # # 04 – Modeling (Q14–Q21)
-# MLDS 422 Final Project. Reuses the split and feature functions in `src/features.py` so the test data gets exactly the same transformations as the training data.
 
 import sys
 from pathlib import Path
@@ -201,3 +200,15 @@ print(best_table.sort_values("coef").round(3))
 
 # Save the results table for the write-up
 print(results.round(3).to_csv(PROCESSED_DIR / "model_results.csv"))
+
+# ---
+# ## Q22. Summary for a movie studio executive
+# *(Draft: edit in your own words.)*
+#
+# **What predicts critic ratings?** Mostly **genre**. Before release, movies in Classics, Documentary, Animation and Art House & International tend to earn much higher critic scores (roughly 12 to 22 points above average), while Action & Adventure, Comedy and Horror tend to score lower (4 to 5 points). **Sequels** score about 9 points lower than other movies, and longer movies and family-friendly (G/PG) movies score slightly higher. MPAA "mature" ratings and very long runtimes add nothing once these are accounted for.
+#
+# **How well does the model perform?** Trained on movies released before 2010 and tested on movies from 2010 on, the best model (Model 6, a linear regression with 18 pre-release features) explains about **16%** of the variation in critic ratings. It cuts the average error from 24.4 to **21.9** rating points (about 10% better) and the root-mean-squared error from 28.4 to **26.0** (about 8% better) compared with simply guessing the average rating (60) for every movie. Runtime and kid-friendliness alone do no better than that guess.
+#
+# **Limitations.** The improvement is real but modest: a typical prediction is still about 22 points off, so this should be used to flag likely high or low performers, not to forecast an exact score. The model uses only basic public information (genre, runtime, rating, title) and ignores who made the movie, the cast, budget, marketing and the story. It is a straight-line model trained on older movies and tested on newer ones, so changes over time can hurt it. About 5% of movies with no theater date were left out, and the sequel flag is a rough title-based guess.
+#
+# **Next steps.** (1) Add each director's track record, using only their earlier movies. (2) Use the movie description text. (3) Try non-linear models such as gradient boosting with cross-validation. These should capture the director and story effects that genre alone cannot.

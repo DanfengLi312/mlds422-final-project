@@ -1,0 +1,4 @@
+,R2,MAE,RMSE,train_R2
+Best model (Model 6),0.158,21.946,26.036,0.233
++ point-in-time director feature,0.214,21.057,25.161,0.288
++ leaky director feature,0.739,9.831,14.506,0.616
