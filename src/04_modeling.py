@@ -123,18 +123,18 @@ coef3 = pd.DataFrame({"coef": ols3.params, "p_value": ols3.pvalues}).round(4)
 print(coef3.sort_values("p_value"))
 print(f"Training R-squared: {ols3.rsquared:.3f}")
 
-# **Takeaways so far (draft; verify against the tables above and edit in your own words):**
-# - **Best model so far:** Model 3 (runtime + `kid_friendly` + genres). It is the only one that beats the baseline on the test data: R² of about 0.16 against about 0, and RMSE of about 26.1 against 28.4 rating points (MAE about 22.0 against 24.4).
-# - **Models 1 and 2 do not beat the baseline.** Runtime and `kid_friendly` alone have R² at or just below zero on the test data. They are statistically significant in the training fit, but their effect is too small to improve predictions.
-# - **Features that matter:** genre does most of the work. Classics, Documentary, Animation and Art House & International are associated with much higher critic ratings; Action & Adventure, Comedy, Horror and Faith & Spirituality with lower ones. Runtime (longer is higher) and `kid_friendly` are also significant. Several rare genres (Anime & Manga, Cult Movies, Gay & Lesbian, Sports & Fitness) have large p-values, so their coefficients are not reliable.
-# - **Caution:** p-values describe the training data (movies before 2010); only the test scores show how the model generalizes to 2010 and later.
+# **What the results show:**
+# - **Model 3 is the strongest of the first three models.** On the held-out 2010+ movies, it raises R² from roughly 0 for the baseline to 0.156 and lowers RMSE from 28.377 to 26.073 (MAE falls from 24.426 to 22.005).
+# - **Models 1 and 2 do not improve on the baseline.** Runtime alone and runtime plus `kid_friendly` have test R² values of -0.004 and -0.005. The two features are statistically significant in the training fit, but their predictive benefit is small.
+# - **Genre contributes most of the explained variation.** In the training fit, Classics (+22.35), Documentary (+21.99), Animation (+13.36), and Art House & International (+12.43) have the largest positive genre coefficients. Action & Adventure (-5.65), Horror (-4.98), Comedy (-4.06), and Faith & Spirituality (-10.76) have negative coefficients. Runtime (+0.14 per minute) and `kid_friendly` (+2.84) are also significant.
+# - **Some estimates are uncertain.** Anime & Manga, Cult Movies, Gay & Lesbian, and Sports & Fitness have p-values above 0.05 in Model 3, so their coefficients should not be interpreted confidently. The p-values summarize training fit only; test metrics measure out-of-sample performance.
 
 # ## Q19. Three more models with the engineered features
 # The choices below are justified using the **training data only** (p-values and group averages from Q13), never the test scores.
 #
-# - **Model 4 = Model 3 + `is_sequel_like`.** Sequels average about 19 points lower than other movies in the training data, and the feature is highly significant when added to Model 3 (p < 0.001). It brings new information (the title), unlike the other two engineered features.
-# - **Model 5 = Model 4 + `is_mature` + `is_long_movie`.** I add the other two engineered features to test whether they help. Both are expected to be weak: `is_mature` overlaps with `kid_friendly` and the genres, and `is_long_movie` is largely captured by `runtime_in_minutes` (they are correlated at about 0.6).
-# - **Model 6 = Model 5 with the non-significant features removed (backward elimination).** Repeatedly drop the feature with the highest training p-value until all remaining features have p ≤ 0.05. A simpler model has less noise and fewer unstable coefficients (rare genres, overlapping features), and often generalizes as well or better.
+# - **Model 4 = Model 3 + `is_sequel_like`.** Sequel-like titles average about 19 rating points lower in the training data, and the feature is significant when added to Model 3 (p < 0.001). It brings information from the title that the base features do not capture.
+# - **Model 5 = Model 4 + `is_mature` + `is_long_movie`.** These features are added to test for incremental value. `is_mature` overlaps with rating and genre information, while `is_long_movie` overlaps partly with `runtime_in_minutes` (correlation about 0.6).
+# - **Model 6 = backward elimination from Model 5.** Features with training p-values above 0.05 are removed repeatedly until the remaining features meet the cutoff. This produces a more compact model and removes rare or overlapping predictors.
 
 engineered = ["is_sequel_like", "is_mature", "is_long_movie"]
 model3_cols = feature_sets["Model 3"]
@@ -168,7 +168,7 @@ results = pd.DataFrame({name: score_model(y_test, pred) for name, pred in predic
 results["n_features"] = [0] + [len(feature_sets[m]) for m in results.index[1:]]
 print(results.round(3))
 
-# **Why each decision (draft; edit):** see the bullets above. Check the table: if a model's metrics do not improve on the previous one, that is expected for Model 5 (its extra features are not significant) and the point of Model 6 is to get similar accuracy with fewer, more reliable features.
+# **Why these models were compared:** Model 4 tests whether sequel-like titles add predictive information. Model 5 tests whether maturity and thresholded runtime add anything beyond the base and sequel features. Model 6 removes training-insignificant predictors, leaving a simpler specification. The test table shows only small differences across Models 4–6, so the backward-eliminated model is preferred if predictive performance remains essentially the same.
 
 fig, axes = plt.subplots(1, 2, figsize=(11, 4))
 results["RMSE"].plot(kind="barh", ax=axes[0], color="tab:blue", title="Test RMSE (lower is better)")
@@ -191,7 +191,7 @@ best_fit = sm.OLS(y_train, sm.add_constant(X_train[feature_sets[best]])).fit()
 best_table = pd.DataFrame({"coef": best_fit.params, "p_value": best_fit.pvalues}).drop("const")
 print(best_table.sort_values("coef").round(3))
 
-# **Answer (draft; confirm against the output):** the best model (Models 4–6 are nearly tied, differing by only about 0.03 RMSE points; Model 6 is marginally best and uses the fewest features of the three) explains about 16% of the variation in critic ratings on the 2010+ test movies and cuts the error by roughly 8% against the baseline (RMSE about 26.1 versus 28.4; MAE about 22 versus 24.4). That is a real but modest improvement: a typical prediction is still off by about 22 rating points. The features doing the work are the **genres** (Classics, Documentary, Animation and Art House & International up; Action & Adventure, Comedy, Horror down), **`is_sequel_like`** (about 9 points lower), **runtime** (longer is higher) and **`kid_friendly`**. `is_mature` and `is_long_movie` add nothing once the other features are in the model.
+# **Conclusion:** Model 6 has the lowest test RMSE (26.036), narrowly ahead of Models 4 and 5. It explains 15.8% of the variation in 2010+ critic ratings, compared with roughly none for the baseline. Its MAE is 21.946 versus 24.426 for the baseline, and its RMSE is 8.3% lower. The improvement is real but modest: typical absolute prediction error remains about 22 rating points. The retained predictors include genres, a roughly 0.14-point increase per additional runtime minute, a positive kid-friendly effect, and an approximately 9.04-point decrease for sequel-like titles. Backward elimination removes `is_mature` and `is_long_movie`, along with several insignificant genre indicators.
 
 # ## Q21. Three other things to improve the model
 # 1. **Add the point-in-time director track record** (Extra Credit 1): the average critic rating of the director's earlier movies. Directors are known before release and are likely a strong predictor.
