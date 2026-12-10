@@ -45,20 +45,57 @@ requirements.txt   Python packages (tested with Python 3.13)
 `python src/04_modeling.py`.
 
 ## How to recreate the environment and run the code
-1. Clone the repo and move into it.
-2. Create and activate a virtual environment, then install the requirements:
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
-   ```
-3. **Database access is only needed to re-pull the raw data.** The tables are already saved as CSV files in
-   `data/raw/`, so everything runs without database access. To re-pull them, copy `.env.example` to `.env`,
-   fill in your Postgres credentials (never commit `.env`), and run notebook 01 with `refresh=True` in
-   `load_table`, or delete the CSVs in `data/raw/`.
-4. Open the notebooks in `notebooks/` with the `.venv` kernel and run them in order (01 to 05). Each notebook
-   reads the files saved by the previous one from `data/processed/`.
 
+1. Clone the repository and navigate to the project directory:
+
+   ```bash
+   git clone https://github.com/DanfengLi312/mlds422-final-project.git
+   cd mlds422-final-project
+   ```
+
+2. Make sure Python 3.13 is installed, as this is the version used
+   to test the project. Create and activate a virtual environment:
+
+   ```bash
+   python3.13 -m venv .venv
+   source .venv/bin/activate
+   ```
+
+   On Windows, activate the environment using:
+
+   ```powershell
+   .venv\Scripts\Activate.ps1
+   ```
+
+3. Install the required packages and register the virtual environment
+   as a Jupyter kernel:
+
+   ```bash
+   python -m pip install -r requirements.txt
+   python -m ipykernel install --user --name mlds422-movie-project --display-name "Python 3.13 (MLDS 422)"
+   ```
+
+4. **Database access is only needed to re-pull the raw data.**
+   The original tables are already saved as CSV files in `data/raw/`,
+   so the analysis can be reproduced without database access.
+
+   To refresh the raw data, copy `.env.example` to `.env`,
+   fill in valid Postgres credentials, and run notebook 01 with
+   `refresh=True` in `load_table`, or delete the corresponding raw CSV
+   files before running notebook 01. Never commit the `.env` file.
+
+5. Launch Jupyter Notebook from the project root:
+
+   ```bash
+   jupyter notebook
+   ```
+
+6. Open the notebooks in `notebooks/` and select the
+   `Python 3.13 (MLDS 422)` kernel. Run notebooks 01 through 05
+   in order using Restart Kernel and Run All Cells.
+
+   Each notebook uses data saved by the preceding steps.
+   
 ## Data issues found and fixed (details in notebook 02)
 - 1,530 theater dates in 2027-2069 (a two-digit-year error); fixed by subtracting 100 years
 - inconsistent MPAA and genre labels, 25 duplicate movies, 16 duplicate director links,
