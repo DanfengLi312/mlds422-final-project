@@ -95,8 +95,19 @@ requirements.txt   Python packages (tested with Python 3.13)
    in order using Restart Kernel and Run All Cells.
 
    Each notebook uses data saved by the preceding steps.
-   
+
 ## Data issues found and fixed (details in notebook 02)
 - 1,530 theater dates in 2027-2069 (a two-digit-year error); fixed by subtracting 100 years
 - inconsistent MPAA and genre labels, 25 duplicate movies, 16 duplicate director links,
   30 ratings with no matching movie, impossible runtimes and audience ratings above 100
+
+## Peer Review (extra credit)
+Review partner: [aliciasitongliu2027-mlds](https://github.com/aliciasitongliu2027-mlds)
+
+**Review I gave** on their repo `movie-rating-prediction`:
+- Issue: [#1 Make the database connection in notebook 01 safer and easier to configure](https://github.com/aliciasitongliu2027-mlds/movie-rating-prediction/issues/1)
+- Pull request: [#2 Make the database connection in notebook 01 safer and configurable](https://github.com/aliciasitongliu2027-mlds/movie-rating-prediction/pull/2) (fixes #1; merged)
+
+**Review I received** on this repo:
+- Issue: [#1 Improve README instructions for environment setup and reproducibility](https://github.com/DanfengLi312/mlds422-final-project/issues/1)
+- Pull request: [#2 Improve README reproducibility instructions](https://github.com/DanfengLi312/mlds422-final-project/pull/2) (reviewed, commented and merged)
